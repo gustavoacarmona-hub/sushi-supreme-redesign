@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(export PATH:*)",
+      "Bash(hash -r)",
+      "Bash(npm config:*)",
+      "Bash(npm config get:*)",
+      "Bash(openssl s_client:*)",
+      "Bash(openssl x509:*)",
+      "Bash(npm run build:*)",
+      "WebFetch(domain:www.sushisupreme.ca)",
+      "Bash(npm run:*)",
+      "WebSearch"
+    ]
+  }
+}

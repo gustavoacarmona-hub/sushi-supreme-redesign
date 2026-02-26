@@ -1,0 +1,2 @@
+Replace this file with your actual menu PDF and rename it to "menu.pdf".
+The download button on /menu links to /menu.pdf
