@@ -5,6 +5,8 @@ import { safeFetch } from '@/sanity/lib/client'
 import { menuItemsQuery } from '@/sanity/lib/queries'
 import type { MenuItem as SanityMenuItemType } from '@/sanity/types'
 
+export const revalidate = 0
+
 export const metadata: Metadata = {
   title: 'Menu | Sushi Supreme Toronto',
   description: 'Explore our full menu of premium sushi, nigiri, sashimi, and Japanese appetizers.',

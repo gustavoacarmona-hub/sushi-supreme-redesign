@@ -1,3 +1,5 @@
+export const revalidate = 0
+
 import Hero from '@/components/Hero'
 import QuickInfo from '@/components/QuickInfo'
 import PopularItems from '@/components/PopularItems'

@@ -5,6 +5,8 @@ import { safeFetch } from '@/sanity/lib/client'
 import { lunchSpecialsQuery, hoursQuery } from '@/sanity/lib/queries'
 import type { LunchSpecial, HoursDoc } from '@/sanity/types'
 
+export const revalidate = 0
+
 export const metadata: Metadata = {
   title: 'Lunch Specials | Sushi Supreme Toronto',
   description: 'Affordable lunch specials served with soup and salad. Available daily at Sushi Supreme, 513 Mt Pleasant Rd, Toronto.',

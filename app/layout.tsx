@@ -5,6 +5,8 @@ import { safeFetch } from '@/sanity/lib/client'
 import { restaurantInfoQuery } from '@/sanity/lib/queries'
 import type { RestaurantInfo } from '@/sanity/types'
 
+export const revalidate = 0
+
 export const metadata: Metadata = {
   title: 'Sushi Supreme | Premium Japanese Cuisine in Toronto',
   description:
