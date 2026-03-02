@@ -10,7 +10,12 @@ const NAV_LINKS = [
   { label: 'Location', href: '/#location' },
 ]
 
-export default function Navbar() {
+interface NavbarProps {
+  phone?: string
+  phoneDisplay?: string
+}
+
+export default function Navbar({ phone = '+14165440777', phoneDisplay = '(416) 544-0777' }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -19,6 +24,8 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  const telHref = phone.startsWith('tel:') ? phone : `tel:${phone.replace(/\D/g, '').replace(/^/, '+')}`
 
   return (
     <nav
@@ -62,7 +69,7 @@ export default function Navbar() {
               </Link>
             ))}
             <a
-              href="tel:+14165440777"
+              href={telHref}
               className="px-6 py-2.5 bg-white hover:bg-cream text-crimson-700 text-[11px] font-bold tracking-[0.18em] uppercase transition-colors duration-200"
             >
               Call Now
@@ -107,10 +114,10 @@ export default function Navbar() {
             </Link>
           ))}
           <a
-            href="tel:+14165440777"
+            href={telHref}
             className="block mt-4 py-3 px-4 text-center bg-white text-crimson-700 text-sm font-bold tracking-widest uppercase"
           >
-            (416) 544-0777
+            {phoneDisplay}
           </a>
         </div>
       </div>

@@ -1,14 +1,37 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { safeFetch } from '@/sanity/lib/client'
+import { heroSectionQuery, restaurantInfoQuery } from '@/sanity/lib/queries'
+import { urlFor } from '@/sanity/lib/image'
+import type { HeroSection, RestaurantInfo } from '@/sanity/types'
 
-export default function Hero() {
+export default async function Hero() {
+  const [hero, restaurantInfo] = await Promise.all([
+    safeFetch<HeroSection>(heroSectionQuery),
+    safeFetch<RestaurantInfo>(restaurantInfoQuery),
+  ])
+
+  const phone = restaurantInfo?.phone ?? '+14165440777'
+  const phoneDisplay = restaurantInfo?.phoneDisplay ?? '(416) 544-0777'
+  const telHref = `tel:${phone.replace(/\D/g, '').replace(/^(?!\+)/, '+')}`
+
+  const eyebrowText = hero?.eyebrowText ?? "Toronto's Finest Japanese Cuisine"
+  const tagline = hero?.tagline ?? 'Crafted with precision. Served with passion.\nAuthentic Japanese cuisine in the heart of Toronto.'
+  const primaryLabel = hero?.primaryButtonLabel ?? 'Call for Takeout'
+  const secondaryLabel = hero?.secondaryButtonLabel ?? 'View Full Menu'
+  const tertiaryLabel = hero?.tertiaryButtonLabel ?? 'Lunch Specials'
+
+  const bgImageSrc = hero?.backgroundImage
+    ? urlFor(hero.backgroundImage).width(1920).height(1080).url()
+    : '/images/hero.jpg'
+
   return (
     <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
 
       {/* ── Full-screen background image ── */}
       <div className="absolute inset-0">
         <Image
-          src="/images/hero.jpg"
+          src={bgImageSrc}
           alt="Sushi Supreme dining experience"
           fill
           className="object-cover object-center"
@@ -30,7 +53,7 @@ export default function Hero() {
             className="text-crimson-300 text-[14px] tracking-[0.35em] uppercase font-bold"
             style={{ textShadow: '-0.5px -0.5px 0 #fff, 0.5px -0.5px 0 #fff, -0.5px 0.5px 0 #fff, 0.5px 0.5px 0 #fff' }}
           >
-            Toronto&apos;s Finest Japanese Cuisine
+            {eyebrowText}
           </span>
           <div className="h-px w-10 bg-crimson-500" />
         </div>
@@ -56,21 +79,19 @@ export default function Hero() {
         </div>
 
         {/* Sub-headline */}
-        <p className="text-white text-base md:text-lg font-semibold leading-relaxed max-w-xl mx-auto mb-12 text-balance drop-shadow-md">
-          Crafted with precision. Served with passion.
-          <br className="hidden md:block" />
-          Authentic Japanese cuisine in the heart of Toronto.
+        <p className="text-white text-base md:text-lg font-semibold leading-relaxed max-w-xl mx-auto mb-12 text-balance drop-shadow-md whitespace-pre-line">
+          {tagline}
         </p>
 
         {/* CTAs */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <a
-            href="tel:+14165440777"
+            href={telHref}
             className="w-full sm:w-auto px-10 py-4 bg-crimson-500 hover:bg-crimson-300 text-white font-bold text-[11px] tracking-[0.2em] uppercase transition-all duration-200 hover:shadow-[0_0_30px_rgba(217,17,90,0.4)]"
           >
             <span className="flex items-center justify-center gap-2.5">
               <PhoneIcon />
-              Call for Takeout
+              {primaryLabel}
             </span>
           </a>
 
@@ -78,21 +99,21 @@ export default function Hero() {
             href="/menu"
             className="w-full sm:w-auto px-10 py-4 border border-white/50 hover:border-cream text-white/80 hover:text-cream font-semibold text-[11px] tracking-[0.2em] uppercase transition-all duration-200"
           >
-            View Full Menu
+            {secondaryLabel}
           </Link>
 
           <Link
             href="/lunch-specials"
             className="w-full sm:w-auto px-10 py-4 border border-white/50 hover:border-cream text-white/80 hover:text-cream font-semibold text-[11px] tracking-[0.2em] uppercase transition-all duration-200"
           >
-            Lunch Specials
+            {tertiaryLabel}
           </Link>
         </div>
 
         {/* Phone number display */}
         <p className="mt-8 text-white/40 text-sm tracking-widest">
-          <a href="tel:+14165440777" className="hover:text-crimson-300 transition-colors">
-            (416) 544-0777
+          <a href={telHref} className="hover:text-crimson-300 transition-colors">
+            {phoneDisplay}
           </a>
         </p>
       </div>

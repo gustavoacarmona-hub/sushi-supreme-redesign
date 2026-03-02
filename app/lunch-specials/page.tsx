@@ -1,13 +1,17 @@
 import Link from 'next/link'
 import Footer from '@/components/Footer'
 import type { Metadata } from 'next'
+import { safeFetch } from '@/sanity/lib/client'
+import { lunchSpecialsQuery, hoursQuery } from '@/sanity/lib/queries'
+import type { LunchSpecial, HoursDoc } from '@/sanity/types'
 
 export const metadata: Metadata = {
   title: 'Lunch Specials | Sushi Supreme Toronto',
   description: 'Affordable lunch specials served with soup and salad. Available daily at Sushi Supreme, 513 Mt Pleasant Rd, Toronto.',
 }
 
-const TIER_ONE = {
+// Fallback data used until Sanity is populated
+const FALLBACK_TIER_ONE = {
   price: '$11.50',
   note: 'Served with Soup and Salad',
   items: [
@@ -21,7 +25,7 @@ const TIER_ONE = {
   ],
 }
 
-const TIER_TWO = {
+const FALLBACK_TIER_TWO = {
   price: '$14.50',
   note: 'Served with Soup and Salad',
   items: [
@@ -35,7 +39,13 @@ const TIER_TWO = {
   ],
 }
 
-function TierSection({ tier }: { tier: typeof TIER_ONE }) {
+interface TierData {
+  price: string
+  note: string
+  items: { code: string; description: string }[]
+}
+
+function TierSection({ tier }: { tier: TierData }) {
   return (
     <div>
       {/* Tier header */}
@@ -68,7 +78,44 @@ function TierSection({ tier }: { tier: typeof TIER_ONE }) {
   )
 }
 
-export default function LunchSpecialsPage() {
+type SanityLunchSpecial = LunchSpecial
+
+export default async function LunchSpecialsPage() {
+  const [sanitySpecials, hours] = await Promise.all([
+    safeFetch<SanityLunchSpecial[]>(lunchSpecialsQuery),
+    safeFetch<HoursDoc>(hoursQuery),
+  ])
+
+  const lunchHoursNote = hours?.lunchHoursNote ?? 'Available Mon – Sun · 11am – 3pm'
+
+  // Build tier data from Sanity or fall back to hardcoded
+  let tierOne: TierData
+  let tierTwo: TierData
+
+  if (sanitySpecials && sanitySpecials.length > 0) {
+    const tier1Items = sanitySpecials.filter((s) => s.tier === 1)
+    const tier2Items = sanitySpecials.filter((s) => s.tier === 2)
+
+    const tier1Price = tier1Items[0]?.price ? `$${tier1Items[0].price.toFixed(2)}` : '$11.50'
+    const tier2Price = tier2Items[0]?.price ? `$${tier2Items[0].price.toFixed(2)}` : '$14.50'
+    const tier1Note = tier1Items[0]?.includes ?? 'Served with Soup and Salad'
+    const tier2Note = tier2Items[0]?.includes ?? 'Served with Soup and Salad'
+
+    tierOne = {
+      price: tier1Price,
+      note: tier1Note,
+      items: tier1Items.map((s) => ({ code: s.name, description: s.description ?? '' })),
+    }
+    tierTwo = {
+      price: tier2Price,
+      note: tier2Note,
+      items: tier2Items.map((s) => ({ code: s.name, description: s.description ?? '' })),
+    }
+  } else {
+    tierOne = FALLBACK_TIER_ONE
+    tierTwo = FALLBACK_TIER_TWO
+  }
+
   return (
     <>
       <main className="min-h-screen bg-cream">
@@ -100,7 +147,7 @@ export default function LunchSpecialsPage() {
               Choose from our selection of hand-rolled classics — perfect for a satisfying midday meal.
             </p>
             <p className="text-charcoal/50 text-xs tracking-widest uppercase">
-              Available Mon – Sun · 11am – 3pm
+              {lunchHoursNote}
             </p>
           </div>
         </section>
@@ -111,8 +158,8 @@ export default function LunchSpecialsPage() {
         {/* Menu tiers */}
         <section className="py-20 md:py-28 max-w-3xl mx-auto px-5 sm:px-8 lg:px-12">
           <div className="space-y-16">
-            <TierSection tier={TIER_ONE} />
-            <TierSection tier={TIER_TWO} />
+            <TierSection tier={tierOne} />
+            {tierTwo.items.length > 0 && <TierSection tier={tierTwo} />}
           </div>
 
           {/* Footer note */}

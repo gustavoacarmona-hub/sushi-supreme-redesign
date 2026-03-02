@@ -1,13 +1,29 @@
 import Link from 'next/link'
 import Footer from '@/components/Footer'
 import type { Metadata } from 'next'
+import { safeFetch } from '@/sanity/lib/client'
+import { menuItemsQuery } from '@/sanity/lib/queries'
+import type { MenuItem as SanityMenuItemType } from '@/sanity/types'
 
 export const metadata: Metadata = {
   title: 'Menu | Sushi Supreme Toronto',
   description: 'Explore our full menu of premium sushi, nigiri, sashimi, and Japanese appetizers.',
 }
 
-const CATEGORIES = [
+// Category display names and their order
+const CATEGORY_CONFIG: Record<string, { label: string; order: number }> = {
+  'nigiri':          { label: 'Nigiri',          order: 1 },
+  'signature-rolls': { label: 'Signature Rolls', order: 2 },
+  'classic-rolls':   { label: 'Classic Rolls',   order: 3 },
+  'sashimi':         { label: 'Sashimi',          order: 4 },
+  'appetizer':       { label: 'Appetizers',       order: 5 },
+  'cooked':          { label: 'Cooked',           order: 6 },
+  'drinks':          { label: 'Drinks',           order: 7 },
+  'dessert':         { label: 'Dessert',          order: 8 },
+}
+
+// Fallback hardcoded menu data used until Sanity is populated
+const FALLBACK_CATEGORIES = [
   {
     name: 'Nigiri',
     items: [
@@ -69,6 +85,33 @@ const CATEGORIES = [
   },
 ]
 
+type SanityMenuItem = SanityMenuItemType
+
+function buildCategoriesFromSanity(items: SanityMenuItem[]) {
+  // Group items by category
+  const grouped: Record<string, SanityMenuItem[]> = {}
+  for (const item of items) {
+    if (!grouped[item.category]) grouped[item.category] = []
+    grouped[item.category].push(item)
+  }
+
+  // Sort categories by configured order
+  const categoryKeys = Object.keys(grouped).sort((a, b) => {
+    const aOrder = CATEGORY_CONFIG[a]?.order ?? 99
+    const bOrder = CATEGORY_CONFIG[b]?.order ?? 99
+    return aOrder - bOrder
+  })
+
+  return categoryKeys.map((cat) => ({
+    name: CATEGORY_CONFIG[cat]?.label ?? cat,
+    items: grouped[cat].map((item) => ({
+      name: item.name,
+      description: item.description ?? '',
+      price: `$${item.price}`,
+    })),
+  }))
+}
+
 function DownloadIcon() {
   return (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -77,7 +120,13 @@ function DownloadIcon() {
   )
 }
 
-export default function MenuPage() {
+export default async function MenuPage() {
+  const sanityItems = await safeFetch<SanityMenuItem[]>(menuItemsQuery)
+
+  const CATEGORIES = sanityItems && sanityItems.length > 0
+    ? buildCategoriesFromSanity(sanityItems)
+    : FALLBACK_CATEGORIES
+
   return (
     <>
       <main className="min-h-screen bg-cream">

@@ -11,7 +11,13 @@
       "Bash(npm run build:*)",
       "WebFetch(domain:www.sushisupreme.ca)",
       "Bash(npm run:*)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(npx tsc:*)",
+      "Bash(npm view:*)",
+      "Bash(node:*)",
+      "Bash(find:*)",
+      "Bash(NODE_TLS_REJECT_UNAUTHORIZED=0 npm run:*)",
+      "Bash(NODE_TLS_REJECT_UNAUTHORIZED=0 npm install:*)"
     ]
   }
 }

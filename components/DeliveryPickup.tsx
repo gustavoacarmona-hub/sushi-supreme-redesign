@@ -1,11 +1,15 @@
-const PICKUP_FEATURES = [
+import { safeFetch } from '@/sanity/lib/client'
+import { deliveryInfoQuery, restaurantInfoQuery } from '@/sanity/lib/queries'
+import type { DeliveryInfo, RestaurantInfo } from '@/sanity/types'
+
+const DEFAULT_PICKUP_FEATURES = [
   'Order ready in 20 – 30 minutes',
   'Freshly prepared to order',
   'Eco-friendly packaging',
   'Large party orders welcome',
 ]
 
-const DELIVERY_FEATURES = [
+const DEFAULT_DELIVERY_FEATURES = [
   'Available on UberEats & DoorDash',
   'Delivered within 45 minutes',
   'Minimum order $25',
@@ -64,7 +68,33 @@ function PhoneIcon() {
   )
 }
 
-export default function DeliveryPickup() {
+export default async function DeliveryPickup() {
+  const [deliveryInfo, restaurantInfo] = await Promise.all([
+    safeFetch<DeliveryInfo>(deliveryInfoQuery),
+    safeFetch<RestaurantInfo>(restaurantInfoQuery),
+  ])
+
+  const phone = restaurantInfo?.phone ?? '+14165440777'
+  const phoneDisplay = restaurantInfo?.phoneDisplay ?? '(416) 544-0777'
+  const telHref = `tel:${phone.replace(/\D/g, '').replace(/^(?!\+)/, '+')}`
+
+  const pickupFeatures = deliveryInfo?.pickupFeatures?.length
+    ? deliveryInfo.pickupFeatures
+    : DEFAULT_PICKUP_FEATURES
+
+  const deliveryFeatures = deliveryInfo?.deliveryFeatures?.length
+    ? deliveryInfo.deliveryFeatures
+    : DEFAULT_DELIVERY_FEATURES
+
+  const pickupDescription = deliveryInfo?.pickupDescription
+    ?? 'Call ahead and your order will be freshly prepared. Skip the wait — packaged and ready at the counter when you arrive.'
+
+  const deliveryDescription = deliveryInfo?.deliveryDescription
+    ?? 'We partner with major delivery platforms to bring Sushi Supreme straight to your door — fresh, fast, and packaged to keep every roll perfect.'
+
+  const ubereatsUrl = deliveryInfo?.ubereatsUrl ?? '#'
+  const doordashUrl = deliveryInfo?.doordashUrl ?? '#'
+
   return (
     <section id="order" className="py-24 md:py-32 bg-cream">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
@@ -94,16 +124,15 @@ export default function DeliveryPickup() {
               Takeout & Pickup
             </h3>
             <p className="text-charcoal/70 text-sm leading-relaxed mb-8">
-              Call ahead and your order will be freshly prepared. Skip the wait — packaged and
-              ready at the counter when you arrive.
+              {pickupDescription}
             </p>
-            <FeatureList items={PICKUP_FEATURES} />
+            <FeatureList items={pickupFeatures} />
             <a
-              href="tel:+14165440777"
+              href={telHref}
               className="inline-flex items-center gap-2.5 px-8 py-4 bg-crimson-500 hover:bg-crimson-300 text-white font-bold text-[11px] tracking-[0.18em] uppercase transition-colors duration-200"
             >
               <PhoneIcon />
-              Call (416) 544-0777
+              Call {phoneDisplay}
             </a>
           </div>
 
@@ -116,20 +145,26 @@ export default function DeliveryPickup() {
               Delivery
             </h3>
             <p className="text-charcoal/70 text-sm leading-relaxed mb-8">
-              We partner with major delivery platforms to bring Sushi Supreme straight to your
-              door — fresh, fast, and packaged to keep every roll perfect.
+              {deliveryDescription}
             </p>
-            <FeatureList items={DELIVERY_FEATURES} />
+            <FeatureList items={deliveryFeatures} />
             <div className="flex flex-wrap gap-3">
-              {['UberEats', 'DoorDash'].map((platform) => (
-                <a
-                  key={platform}
-                  href="#"
-                  className="px-6 py-3 border border-neutral-300 hover:border-crimson-300 text-charcoal/70 hover:text-crimson-300 text-[11px] font-semibold tracking-[0.18em] uppercase transition-all duration-200"
-                >
-                  {platform}
-                </a>
-              ))}
+              <a
+                href={ubereatsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3 border border-neutral-300 hover:border-crimson-300 text-charcoal/70 hover:text-crimson-300 text-[11px] font-semibold tracking-[0.18em] uppercase transition-all duration-200"
+              >
+                UberEats
+              </a>
+              <a
+                href={doordashUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3 border border-neutral-300 hover:border-crimson-300 text-charcoal/70 hover:text-crimson-300 text-[11px] font-semibold tracking-[0.18em] uppercase transition-all duration-200"
+              >
+                DoorDash
+              </a>
             </div>
           </div>
         </div>
